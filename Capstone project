@@ -1,0 +1,709 @@
+import math 
+import copy 
+ 
+# ============================================================ 
+# 1. DỮ LIỆU CVRP: DEPOT + 17 KHÁCH HÀNG (3F VIET FOOD) 
+# ============================================================ 
+ 
+INSTANCE = { 
+    "name": "CVRP_3F VIET FOOD", 
+    "description": "Delivery Data for Jollibee company in 4 District including Binh Thanh, Thu 
+Duc, Di An, and Go Vap", 
+    "depot": { 
+        "id": 0, 
+        "x": 10.87341, 
+        "y": 106.52995, 
+        "name": "3F VIET FOOD", 
+        "address": "Kien An Hamlet, An Lap Commune, Dau Tieng District, Binh Duong 
+Province" 
+    }, 
+    "vehicle": { 
+        "capacity": 1000, 
+        "max_distance": 10000, 
+        "fixed_cost": 9147, 
+        "num_vehicles": 3 
+    }, 
+    "customers": [ 
+        { 
+            "id": 1, 
+            "x": 10.84814, 
+            "y": 106.76391, 
+            "demand": 110, 
+            "service_time": 10.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Moonlight Thu Duc", 
+            "address": "102 Dang Van Bi, Binh Tho, Thu Duc City" 
+        }, 
+        { 
+            "id": 2, 
+            "x": 10.84521, 
+            "y": 106.72850, 
+            "demand": 150, 
+            "service_time": 10.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "EC Hiep Binh", 
+            "address": "159 Hiep Binh, Hiep Binh Chanh, Thu Duc City" 
+        }, 
+        { 
+            "id": 3, 
+            "x": 10.82878, 
+            "y": 106.72153, 
+            "demand": 220, 
+            "service_time": 12.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Giga Mall Pham Van Dong", 
+            "address": "Floor B1, 240-242 Pham Van Dong, Hiep Binh Chanh Ward, Thu Duc 
+City" 
+        }, 
+        { 
+            "id": 4, 
+            "x": 10.8331, 
+            "y": 106.7153, 
+            "demand": 260, 
+            "service_time": 15.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Coopmart Binh Trieu", 
+            "address": "1st Floor, 68/1 Quoc lo 13, Hiep Binh Chanh Ward, Thu Duc City" 
+        }, 
+        { 
+            "id": 5, 
+            "x": 10.8482, 
+            "y": 106.7743, 
+            "demand": 280.0, 
+            "service_time": 15.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Coopmart Xa Lo Ha Noi", 
+            "address": "191 Quang Trung, W. Hiep Phu, Ward 9, Thu Duc City" 
+        }, 
+        { 
+            "id": 6, 
+            "x": 10.8452, 
+            "y": 106.7786, 
+            "demand": 240.0, 
+            "service_time": 12.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Vincom Le Van Viet", 
+            "address": "4th Floor, 50 Le Van Viet street, Hiep Phu Ward, Thu Duc City" 
+        }, 
+        { 
+            "id": 7, 
+            "x": 10.7895, 
+            "y": 106.7692, 
+            "demand": 190.0, 
+            "service_time": 10.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "EC Nguyen Duy Trinh", 
+            "address": "503A Nguyen Duy Trinh Street, Binh Trung Dong Ward, Thu Duc City" 
+        }, 
+        { 
+            "id": 8, 
+            "x": 10.9852, 
+            "y": 106.6671, 
+            "demand": 320.0, 
+            "service_time": 15.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Coopmart Binh Duong", 
+            "address": "Ground Floor Binh Duong Square Trade Center, Phu Loi Ward, Thu Dau 
+Mot, Binh Duong Province" 
+        }, 
+        { 
+            "id": 9, 
+            "x": 10.9489, 
+            "y": 106.7151, 
+            "demand": 280, 
+            "service_time": 15.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "EC Thuan Giao - Binh Duong", 
+            "address": "1A5/A1/11 Group 5, Hoa Lan 2 Quarter, Thuan Giao Ward, Thuan An 
+City, Binh Duong Province" 
+        }, 
+        { 
+            "id": 10, 
+            "x": 10.9499, 
+            "y": 106.7113, 
+            "demand": 230.0, 
+            "service_time": 12.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Aeon Mall Binh Duong", 
+            "address": "2 Floor, Phuc Hop Canary Area, Dai Lo Binh Duong, Binh Hoa Ward, 
+Thuan An Town, Binh Duong Province" 
+        }, 
+        { 
+            "id": 11, 
+            "x": 10.8892, 
+            "y": 106.7758, 
+            "demand": 190.0, 
+            "service_time": 10.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Go! Di An", 
+            "address": "Ground Floor, Go Mall! Di An, Dong Hoa Ward, Di An City, Binh Duong 
+Province" 
+        }, 
+        { 
+            "id": 12, 
+            "x": 10.8062, 
+            "y": 106.6972, 
+            "demand": 270.0, 
+            "service_time": 15.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Jollibee Le Quang Dinh", 
+            "address": "95 Le Quang Dinh Street, Ward 14, Binh Thanh District, Ho Chi Minh 
+City" 
+        }, 
+        { 
+            "id": 13, 
+            "x": 10.8154, 
+            "y": 106.7077, 
+            "demand": 260.0, 
+            "service_time": 15.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Jollibee Nguyen Xi", 
+            "address": "Nguyen Xi Street, Ward 26, Binh Thanh District, Ho Chi Minh City" 
+        }, 
+        { 
+            "id": 14, 
+            "x": 10.8050, 
+            "y": 106.7157, 
+            "demand": 150.0, 
+            "service_time": 10.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Jollibee Nguyen Gia Tri", 
+            "address": "133–135 Nguyen Gia Tri Street, Ward Thạnh Mỹ Tây, Ho Chi Minh City" 
+        }, 
+        { 
+            "id": 15, 
+            "x": 10.8466, 
+            "y": 106.6710, 
+            "demand": 170, 
+            "service_time": 10.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Jollibee Vincom Phan Van Tri", 
+            "address": "12 Phan Van Tri Street, Ward 7, Go Vap District, Ho Chi Minh City" 
+        }, 
+        { 
+            "id": 16, 
+            "x": 10.8275, 
+            "y": 106.6892, 
+            "demand": 180.0, 
+            "service_time": 10.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Jollibee Le Duc Tho", 
+            "address": "688 Le Duc Tho Street, Ward 15, Go Vap District, Ho Chi Minh City" 
+        }, 
+        { 
+            "id": 17, 
+            "x": 10.8463, 
+            "y": 106.6433, 
+            "demand": 240.0, 
+            "service_time": 12.0, 
+            "ready_time": 360.0, 
+            "due_time": 420.0, 
+            "name": "Jollibee Pham Van Chieu", 
+            "address": "81 Pham Van Chieu Street, Ward 14, Go Vap District, Ho Chi Minh City" 
+        } 
+    ], 
+    "distance_type": "euclidean", 
+    "time_unit": "minutes", 
+    "distance_unit": "km", 
+    "metadata": { 
+        "created_by": "Group5", 
+        "created_date": "2025-11-04", 
+        "project_code": "PRJ-001", 
+        "notes": "Ghi chú chung về instance này" 
+    } 
+} 
+ 
+ 
+# =================================== 
+# 2. CÁC HÀM TÍNH TOÁN CƠ BẢN CVRP 
+# =================================== 
+ 
+def euclidean_distance(p1, p2): 
+    """Tính khoảng cách Euclid giữa 2 điểm (x, y).""" 
+    return math.hypot(p1["x"] - p2["x"], p1["y"] - p2["y"]) 
+ 
+ 
+def build_distance_matrix(instance): 
+    """Xây ma trận khoảng cách cho depot + N khách hàng.""" 
+    depot = instance["depot"] 
+    customers = instance["customers"] 
+    nodes = [depot] + customers  # index 0 = depot, 1..n = khách 
+    n = len(nodes) 
+    dist = [[0.0] * n for _ in range(n)] 
+    for i in range(n): 
+        for j in range(n): 
+            if i != j: 
+                dist[i][j] = euclidean_distance(nodes[i], nodes[j]) 
+    return dist 
+ 
+ 
+def nearest_neighbor_giant_tour(instance, dist): 
+    """ 
+    Xây 'giant tour' bằng heuristic hàng xóm gần nhất. 
+    Output: danh sách index khách hàng (1..n theo ma trận dist). 
+    """ 
+    n = len(instance["customers"]) 
+    unvisited = set(range(1, n + 1)) 
+    tour = [] 
+    current = 0  # bắt đầu từ depot (index 0) 
+ 
+    while unvisited: 
+        next_cust = min(unvisited, key=lambda j: dist[current][j]) 
+        tour.append(next_cust) 
+        unvisited.remove(next_cust) 
+        current = next_cust 
+ 
+    return tour 
+ 
+ 
+def compute_route_cost(tour_segment, dist): 
+    """ 
+    Tính chi phí 1 route: depot -> (tour_segment) -> depot. 
+    tour_segment: list index khách hàng (1..n). 
+    """ 
+    if not tour_segment: 
+        return 0.0 
+    cost = 0.0 
+    cost += dist[0][tour_segment[0]] 
+    for i in range(len(tour_segment) - 1): 
+        cost += dist[tour_segment[i]][tour_segment[i + 1]] 
+    cost += dist[tour_segment[-1]][0] 
+    return cost 
+ 
+ 
+def split_routes_by_capacity(instance, tour, dist): 
+    """ 
+    Split kiểu SPA đơn giản (theo tinh thần paper): 
+    - Input: giant tour (list index khách hàng 1..n). 
+    - Ràng buộc: tổng demand mỗi route <= capacity. 
+    - Mục tiêu: tối thiểu tổng quãng đường các route. 
+    """ 
+    customers = instance["customers"] 
+    capacity = instance["vehicle"]["capacity"] 
+    n = len(tour) 
+ 
+    # Prefix demand để tính nhanh tổng demand đoạn i..j 
+    prefix_demand = [0.0] * (n + 1) 
+    for i in range(1, n + 1): 
+        cust_id = tour[i - 1]  # index khách trong dist 
+        demand = customers[cust_id - 1]["demand"] 
+        prefix_demand[i] = prefix_demand[i - 1] + demand 
+ 
+    def segment_demand(i, j): 
+        return prefix_demand[j] - prefix_demand[i - 1] 
+ 
+    def segment_cost(i, j): 
+        segment = tour[i - 1:j] 
+        return compute_route_cost(segment, dist) 
+ 
+    INF = float("inf") 
+    dp = [INF] * (n + 1) 
+    prev = [-1] * (n + 1) 
+    dp[0] = 0.0 
+ 
+    for j in range(1, n + 1): 
+        for i in range(1, j + 1): 
+            load = segment_demand(i, j) 
+            if load <= capacity: 
+                cost_ij = segment_cost(i, j) 
+                if dp[i - 1] + cost_ij < dp[j]: 
+                    dp[j] = dp[i - 1] + cost_ij 
+                    prev[j] = i - 1 
+ 
+    # Khôi phục các route 
+    routes = [] 
+    j = n 
+    while j > 0: 
+        i = prev[j] + 1 
+        segment = tour[i - 1:j] 
+        routes.append(segment) 
+        j = prev[j] 
+    routes.reverse() 
+ 
+    return routes, dp[n] 
+ 
+ 
+# ================================== 
+# 3. HÀM IN THÔNG TIN VÀ KẾT QUẢ 
+# ================================== 
+ 
+def print_instance_info(instance): 
+    depot = instance["depot"] 
+    veh = instance["vehicle"] 
+    customers = instance["customers"] 
+    print("=" * 70) 
+    print(f"TÊN BÀI TOÁN : {instance['name']}") 
+    print(f"MÔ TẢ        : {instance['description']}") 
+    print(f"SỐ KHÁCH HÀNG: {len(customers)}") 
+    print(f"KHO (DEPOT)  : {depot['name']} - ({depot['x']:.5f}, {depot['y']:.5f})") 
+    print(f"  Địa chỉ    : {depot['address']}") 
+    print("-" * 70) 
+    print(f"SỐ XE (đội xe)      : {veh['num_vehicles']}") 
+    print(f"SỨC CHỨA MỖI XE     : {veh['capacity']}") 
+    print(f"QUÃNG ĐƯỜNG TỐI ĐA  : {veh['max_distance']}") 
+    print(f"CHI PHÍ CỐ ĐỊNH / XE: {veh['fixed_cost']}") 
+    print("=" * 70) 
+ 
+ 
+def print_solution(instance, routes, total_distance): 
+    veh = instance["vehicle"] 
+    customers = instance["customers"] 
+    fixed_cost = veh["fixed_cost"] 
+    fleet_size = veh["num_vehicles"]  # số xe trong đội 
+ 
+    print("\n
+📊
+ KẾT QUẢ PHÂN TUYẾN (17 KHÁCH HÀNG) - BASELINE") 
+    print("-" * 70) 
+    print(f"Số route (trip) tìm được: {len(routes)}") 
+    print(f"Số xe trong đội (theo data): {fleet_size}") 
+ 
+    total_demand_all = 0.0 
+    for route_idx, route in enumerate(routes, 1): 
+        route_demand = sum(customers[c_id - 1]["demand"] for c_id in route) 
+        total_demand_all += route_demand 
+        route_names = [customers[c_id - 1]["name"] for c_id in route] 
+        print(f"\n
+🚚
+ Route {route_idx}:") 
+        print(f"   Khách hàng (ID): {route}") 
+        print(f"   Khách hàng      : " + " -> ".join(route_names)) 
+        print(f"   Tải trọng       : {route_demand:.1f} / {veh['capacity']:.1f}") 
+ 
+    total_fixed = len(routes) * fixed_cost  # baseline: mỗi route = 1 xe 
+    total_cost = total_distance + total_fixed 
+ 
+    print("\n" + "-" * 70) 
+    print(f"Tổng quãng đường (đơn vị toạ độ): {total_distance:.4f}") 
+    print(f"Tổng tải giao: {total_demand_all:.1f}") 
+    print(f"Chi phí cố định (={len(routes)} xe baseline): {total_fixed:.2f}") 
+    print(f"
+👉
+ TỔNG CHI PHÍ (quãng đường + cố định): {total_cost:.4f}") 
+    print("-" * 70) 
+ 
+ 
+# ================================== 
+# 4. XUẤT KẾT QUẢ RA FILE PDF 
+# ================================== 
+ 
+def _escape_pdf_text(text): 
+    """Escape các ký tự đặc biệt trong chuỗi PDF.""" 
+    return text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)") 
+ 
+ 
+def export_solution_to_pdf(instance, routes, total_distance, 
+filename="cvrp_solution_3F_VietFood_Baseline.pdf"): 
+    """ 
+    Tạo file PDF đơn giản (1 trang) mô tả kết quả. 
+    Không cần thư viện ngoài (tự viết PDF tối giản). 
+    """ 
+    veh = instance["vehicle"] 
+    customers = instance["customers"] 
+    fixed_cost = veh["fixed_cost"] 
+ 
+    lines = [] 
+    lines.append(f"CVRP Solution - {instance['name']} (Baseline)") 
+    lines.append("") 
+    lines.append(f"Depot: {instance['depot']['name']}") 
+    lines.append(f"Total customers: {len(customers)}") 
+    lines.append(f"Vehicle capacity: {veh['capacity']}") 
+    lines.append(f"Number of routes (trips): {len(routes)}") 
+    lines.append("") 
+ 
+    total_demand_all = 0.0 
+    for route_idx, route in enumerate(routes, 1): 
+        route_demand = sum(customers[c_id - 1]["demand"] for c_id in route) 
+        total_demand_all += route_demand 
+        route_names = [customers[c_id - 1]["name"] for c_id in route] 
+        lines.append(f"Route {route_idx}:") 
+        lines.append("  Customers (IDs): " + " -> ".join(str(c) for c in route)) 
+        lines.append("  Customers      : " + " -> ".join(route_names)) 
+        lines.append(f"  Load: {route_demand:.1f} / {veh['capacity']:.1f}") 
+        lines.append("") 
+ 
+    total_fixed = len(routes) * fixed_cost 
+    total_cost = total_distance + total_fixed 
+    lines.append(f"Total demand served: {total_demand_all:.1f}") 
+    lines.append(f"Total distance: {total_distance:.4f}") 
+    lines.append(f"Fixed cost ({len(routes)} vehicles): {total_fixed:.2f}") 
+    lines.append(f"TOTAL COST: {total_cost:.4f}") 
+ 
+    # Nội dung stream PDF 
+    content_lines = ["BT", "/F1 10 Tf", "1 0 0 1 50 800 Tm", "12 TL"] 
+    first = True 
+    for line in lines: 
+        txt = _escape_pdf_text(line) 
+        if first: 
+            content_lines.append(f"({txt}) Tj") 
+            first = False 
+        else: 
+            content_lines.append("T*") 
+            content_lines.append(f"({txt}) Tj") 
+    content_lines.append("ET") 
+ 
+    content_stream = "\n".join(content_lines) + "\n" 
+    content_bytes = content_stream.encode("latin-1", errors="replace") 
+ 
+    # Định nghĩa các object PDF 
+    objects = [] 
+    # 1: Catalog 
+    objects.append("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n") 
+    # 2: Pages 
+    objects.append("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n") 
+    # 3: Page 
+    objects.append( 
+        "3 0 obj\n" 
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842]\n" 
+        "   /Contents 4 0 R\n" 
+        "   /Resources << /Font << /F1 5 0 R >> >>\n" 
+        ">>\n" 
+        "endobj\n" 
+    ) 
+    # 4: Content stream 
+    objects.append( 
+        "4 0 obj\n" 
+        f"<< /Length {len(content_bytes)} >>\n" 
+        "stream\n" + 
+        content_stream + 
+        "endstream\n" 
+        "endobj\n" 
+    ) 
+    # 5: Font 
+    objects.append("5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica 
+>>\nendobj\n") 
+ 
+    # Ghi file PDF 
+    with open(filename, "wb") as f: 
+        f.write(b"%PDF-1.4\n") 
+        offsets = [] 
+        for obj in objects: 
+            offsets.append(f.tell()) 
+            f.write(obj.encode("latin-1")) 
+        # xref 
+        xref_pos = f.tell() 
+        f.write(f"xref\n0 {len(objects)+1}\n".encode("latin-1")) 
+        f.write(b"0000000000 65535 f \n") 
+        for off in offsets: 
+            f.write(f"{off:010d} 00000 n \n".encode("latin-1")) 
+        # trailer 
+        f.write(b"trailer\n") 
+        f.write(f"<< /Size {len(objects)+1} /Root 1 0 R >>\n".encode("latin-1")) 
+        f.write(b"startxref\n") 
+        f.write(f"{xref_pos}\n".encode("latin-1")) 
+        f.write(b"%%EOF") 
+ 
+    print(f"\n
+📄
+ Đã xuất kết quả ra file PDF (baseline): {filename}") 
+ 
+ 
+# ================================== 
+# 5. KPI & SENSITIVITY ANALYSIS 
+# ================================== 
+ 
+def compute_late_rate(instance, routes, dist, time_per_distance_unit=1.0): 
+    """ 
+    Tính late rate dựa trên giả định: 
+    - Thời gian di chuyển = khoảng cách * time_per_distance_unit (phút). 
+    - Bắt đầu tại depot lúc ready_time chung (360 phút). 
+    - Nếu arrival_time > due_time tại khách -> late. 
+    """ 
+    customers = instance["customers"] 
+    # Map ID -> info 
+    ready_time = {c["id"]: c["ready_time"] for c in customers} 
+    due_time = {c["id"]: c["due_time"] for c in customers} 
+    service_time = {c["id"]: c["service_time"] for c in customers} 
+ 
+    total_customers = 0 
+    late_customers = 0 
+ 
+    for route in routes: 
+        current_idx = 0  # depot index trong dist 
+        t = 360.0  # start time (phút), theo ready_time trong data 
+ 
+        for c_id in route: 
+            # di chuyển tới khách 
+            travel_time = dist[current_idx][c_id] * time_per_distance_unit 
+            t += travel_time 
+            arrival = t 
+ 
+            total_customers += 1 
+            # kiểm tra late 
+            if arrival > due_time[c_id]: 
+                late_customers += 1 
+ 
+            # nếu đến sớm hơn ready_time thì chờ 
+            if arrival < ready_time[c_id]: 
+                t = ready_time[c_id] 
+            # phục vụ 
+            t += service_time[c_id] 
+            current_idx = c_id 
+ 
+        # quay về depot (không tính late ở depot) 
+        # t += dist[current_idx][0] * time_per_distance_unit 
+ 
+    if total_customers == 0: 
+        return 0.0 
+    return late_customers / total_customers 
+ 
+ 
+def compute_kpis(instance, routes, total_distance, dist): 
+    """ 
+    Trả về dict chứa các KPI cho một scenario. 
+    Ở đây: 
+    - vehicles_required = số route (mỗi route dùng 1 xe riêng). 
+    - avg_trips_per_vehicle = số route / fleet_size (trung bình). 
+    - utilization = total_demand / (vehicles_required * capacity) (capped 1.0). 
+    """ 
+    veh = instance["vehicle"] 
+    customers = instance["customers"] 
+    capacity = veh["capacity"] 
+    fixed_cost = veh["fixed_cost"] 
+    fleet_size = veh["num_vehicles"] 
+ 
+    total_demand = sum(c["demand"] for c in customers) 
+    num_routes = len(routes) 
+    vehicles_required = num_routes  # trong mô hình CVRP đơn giản này 
+    avg_trips_per_vehicle = num_routes / fleet_size if fleet_size > 0 else 0.0 
+ 
+    late_rate = compute_late_rate(instance, routes, dist, time_per_distance_unit=1.0) 
+ 
+    if vehicles_required * capacity > 0: 
+        utilization = total_demand / (vehicles_required * capacity) 
+    else: 
+        utilization = 0.0 
+    utilization = min(utilization, 1.0) 
+ 
+    fixed_cost_total = vehicles_required * fixed_cost 
+    total_operating_cost = total_distance + fixed_cost_total 
+ 
+    return { 
+        "total_demand": total_demand, 
+        "num_routes": num_routes, 
+        "vehicles_required": vehicles_required, 
+        "avg_trips_per_vehicle": avg_trips_per_vehicle, 
+        "total_distance": total_distance, 
+        "fixed_cost_total": fixed_cost_total, 
+        "total_operating_cost": total_operating_cost, 
+        "late_rate": late_rate, 
+        "utilization": utilization, 
+    } 
+ 
+ 
+def run_scenario(name, demand_factor): 
+    """ 
+    Chạy 1 scenario: 
+    - Nhân demand tất cả khách hàng với demand_factor. 
+    - Giải bằng NN + Split. 
+    - Tính KPI. 
+    """ 
+    scenario_instance = copy.deepcopy(INSTANCE) 
+    # scale demand 
+    for c in scenario_instance["customers"]: 
+        c["demand"] *= demand_factor 
+ 
+    dist = build_distance_matrix(scenario_instance) 
+    giant_tour = nearest_neighbor_giant_tour(scenario_instance, dist) 
+    routes, total_distance = split_routes_by_capacity(scenario_instance, giant_tour, dist) 
+    kpis = compute_kpis(scenario_instance, routes, total_distance, dist) 
+    return scenario_instance, routes, total_distance, kpis 
+ 
+ 
+def sensitivity_analysis(): 
+    """ 
+    Scenario 3 – Thay đổi Demand Volume (Daily Order Variation): 
+    - Scenario A – Low demand: giảm ~10%  -> factor = 0.9 
+    - Scenario B – Baseline:              -> factor = 1.0 
+    - Scenario C – Peak demand: +25%      -> factor = 1.25 
+    """ 
+    scenarios = [ 
+        ("A - Low (-10%)", 0.9), 
+        ("B - Baseline", 1.0), 
+        ("C - Peak (+25%)", 1.25), 
+    ] 
+ 
+    results = [] 
+ 
+    for name, factor in scenarios: 
+        _, _, _, kpis = run_scenario(name, factor) 
+        kpis["name"] = name 
+        kpis["factor"] = factor 
+        results.append(kpis) 
+ 
+    print("\n" + "=" * 70) 
+    print("
+📈
+ SENSITIVITY ANALYSIS - DEMAND SCENARIOS") 
+    print("=" * 70) 
+    header = ( 
+        f"{'Scenario':<18} {'Factor':>6} " 
+        f"{'TotDem':>8} {'VehReq':>7} {'Routes':>7} " 
+        f"{'Trips/veh':>9} {'OperCost':>10} {'Late%':>7} {'Util%':>7}" 
+    ) 
+    print(header) 
+    print("-" * len(header)) 
+ 
+    for r in results: 
+        print( 
+            f"{r['name']:<18} " 
+            f"{r['factor']:>6.2f} " 
+            f"{r['total_demand']:>8.1f} " 
+            f"{r['vehicles_required']:>7d} " 
+            f"{r['num_routes']:>7d} " 
+            f"{r['avg_trips_per_vehicle']:>9.2f} " 
+            f"{r['total_operating_cost']:>10.2f} " 
+            f"{r['late_rate']*100:>7.2f} " 
+            f"{r['utilization']*100:>7.2f}" 
+        ) 
+ 
+    print("-" * len(header)) 
+    print("Ghi chú:") 
+    print("  - VehReq: số xe 'cần' trong mô hình CVRP đơn giản (mỗi route = 1 xe).") 
+    print("  - Trips/veh: số chuyến trung bình trên 1 xe (dựa trên fleet size = 3).") 
+    print("  - Late%: tỷ lệ khách trễ (arrival > due_time) theo giả định time = distance.") 
+    print("  - Util%: tổng demand / (VehReq * capacity), capped 100%.") 
+ 
+ 
+# ============================ 
+# 6. HÀM MAIN CHẠY DEMO 
+# ============================ 
+ 
+def main(): 
+    print("
+🚚
+ DEMO GIẢI BÀI TOÁN CVRP (3F VIET FOOD - 17 KHÁCH HÀNG)") 
+    print_instance_info(INSTANCE) 
+ 
+    # Baseline (demand gốc) 
+    dist = build_distance_matrix(INSTANCE) 
+    giant_tour = nearest_neighbor_giant_tour(INSTANCE, dist) 
+    print("\nGiant tour (thứ tự khách hàng, baseline):", giant_tour) 
+ 
+    routes, total_distance = split_routes_by_capacity(INSTANCE, giant_tour, dist) 
+    print_solution(INSTANCE, routes, total_distance) 
+    export_solution_to_pdf(INSTANCE, routes, total_distance, 
+                           filename="cvrp_solution_3F_VietFood_Baseline.pdf") 
+ 
+    # Sensitivity analysis cho 3 scenario 
+    sensitivity_analysis() 
+ 
+ 
+if __name__ == "__main__": 
+    main() 
